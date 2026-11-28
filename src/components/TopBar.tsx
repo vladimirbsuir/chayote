@@ -9,7 +9,7 @@ type TopBarProps = {
   searchValue: string;
   inputRef: RefObject<HTMLInputElement | null>;
   onSearchChange: (value: string) => void;
-  onNewNote: () => void;
+  onNewNote?: () => void;
   onToggleTheme: () => void;
   theme: 'light' | 'dark';
   onToggleSidebar?: () => void;
@@ -65,9 +65,6 @@ export function TopBar({
             <SettingsIcon className="icon i-24" aria-hidden="true" />
           </IconButton>
           <span className="flex-1 text-[15px] font-semibold tracking-[-0.01em]">Chayote</span>
-          <IconButton label="New note" onClick={onNewNote} size="mobile">
-            <FilePlus className="icon i-24" aria-hidden="true" />
-          </IconButton>
         </header>
         <div className="relative mx-3 mt-3 flex h-10 flex-none items-center gap-2 rounded-[var(--r-input)] border border-[var(--border)] bg-[var(--surface-raised)] px-3 text-[14px] text-[var(--text-subtle)] focus-within:z-10 focus-within:border-[var(--border-strong)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent)]">
           <Search className="icon i-18" aria-hidden="true" />

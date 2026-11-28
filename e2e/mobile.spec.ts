@@ -253,6 +253,70 @@ test.describe('mobile list', () => {
     expect(box.x, 'sidebar does not start at the viewport edge').toBe(0);
     expect(box.width, 'sidebar does not fill the viewport').toBe(MOBILE.width);
   });
+
+  test('new note is a floating accent circle at the bottom right, not a bar icon', async ({
+    page,
+  }) => {
+    await page.setViewportSize(MOBILE);
+    await seedSettings(page, { theme: 'light', accent: null, lastSelection: { kind: 'all' } });
+    await page.goto('/');
+    await expect(page.getByTestId('note-list')).toBeVisible();
+
+    await expect(page.locator('header').getByRole('button', { name: 'New note' })).toHaveCount(0);
+    const fab = page.getByTestId('new-note-fab');
+    await expect(fab).toHaveAccessibleName('New note');
+    const box = await fab.boundingBox();
+    const shell = await page.getByTestId('app-shell').boundingBox();
+    expect(box).not.toBeNull();
+    expect(shell).not.toBeNull();
+    if (box === null || shell === null) return;
+    expect(box.width).toBe(56);
+    expect(box.height).toBe(56);
+    expect(Math.round(shell.x + shell.width - (box.x + box.width))).toBe(16);
+    expect(Math.round(shell.y + shell.height - (box.y + box.height))).toBe(16);
+
+    const look = await fab.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const probe = document.createElement('div');
+      probe.style.color = 'var(--accent)';
+      document.body.append(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      return { background: style.backgroundColor, accent, radius: style.borderRadius };
+    });
+    expect(look.background).toBe(look.accent);
+    expect(look.radius).not.toBe('0px');
+
+    await fab.click();
+    await expect(page.getByRole('textbox', { name: 'Note content' })).toBeVisible();
+    await expect(page.getByTestId('new-note-fab')).toHaveCount(0);
+  });
+
+  test('the floating new-note button is absent in the trash', async ({ page }) => {
+    await page.setViewportSize(MOBILE);
+    await seedSettings(page, { theme: 'light', accent: null, lastSelection: { kind: 'all' } });
+    await page.goto('/');
+    await expect(page.getByTestId('new-note-fab')).toBeVisible();
+
+    await page.getByTestId('filter-trash').click();
+    await expect(page.getByTestId('new-note-fab')).toHaveCount(0);
+  });
+
+  test('the undo toast rises above the floating button instead of covering it', async ({
+    page,
+  }) => {
+    await openEditor(page);
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByTestId('editor-overflow-trash').click();
+    await expect(page.getByTestId('note-list')).toBeVisible();
+
+    const toast = await page.getByTestId('undo-toast').boundingBox();
+    const fab = await page.getByTestId('new-note-fab').boundingBox();
+    expect(toast).not.toBeNull();
+    expect(fab).not.toBeNull();
+    if (toast === null || fab === null) return;
+    expect(toast.y + toast.height).toBeLessThanOrEqual(fab.y);
+  });
 });
 
 const ANDROID_UA =
