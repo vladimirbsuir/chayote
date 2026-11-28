@@ -50,6 +50,7 @@ import {
   resolveTheme,
   useSettingsStore,
 } from './stores/settings';
+import { NewNoteButton } from './components/NewNoteButton';
 import { TopBar } from './components/TopBar';
 import { nextVisibleTheme } from './lib/theme';
 import { isLetterShortcut } from './lib/shortcuts';
@@ -525,6 +526,11 @@ function Shell() {
     };
   }, [drawerOpen]);
 
+  const newNoteButtonShown = mobile && currentView(stack) === 'list' && selection.kind !== 'trash';
+  const toastLift = newNoteButtonShown
+    ? 'bottom-[calc(5.25rem+var(--inset-bottom))]'
+    : 'bottom-[calc(1.25rem+var(--inset-bottom))]';
+
   const sidebar = (
     <Sidebar
       selection={selection}
@@ -656,15 +662,12 @@ function Shell() {
         <MobileLayout
           view={currentView(stack)}
           list={
-            <div className="flex min-h-0 flex-1 flex-col bg-[var(--surface-raised)]">
+            <div className="relative flex min-h-0 flex-1 flex-col bg-[var(--surface-raised)]">
               <TopBar
                 variant="mobile"
                 searchValue={query}
                 inputRef={searchRef}
                 onSearchChange={setQuery}
-                onNewNote={() => {
-                  void createNote();
-                }}
                 onToggleTheme={() => {
                   useSettingsStore.getState().setTheme(nextVisibleTheme(themeSetting, systemDark));
                 }}
@@ -674,6 +677,13 @@ function Shell() {
                 }}
               />
               {sidebar}
+              {newNoteButtonShown ? (
+                <NewNoteButton
+                  onClick={() => {
+                    void createNote();
+                  }}
+                />
+              ) : null}
             </div>
           }
           editor={editor}
@@ -697,7 +707,7 @@ function Shell() {
       {undoToast === null ? null : (
         <div
           data-testid="undo-toast-wrap"
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(1.25rem+var(--inset-bottom))] z-40 flex justify-center px-4"
+          className={`pointer-events-none fixed inset-x-0 ${toastLift} z-40 flex justify-center px-4`}
         >
           <UndoToast toast={undoToast} />
         </div>
@@ -706,7 +716,7 @@ function Shell() {
       {actionError === null ? null : (
         <div
           data-testid="action-error-toast"
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(1.25rem+var(--inset-bottom))] z-40 flex justify-center px-4"
+          className={`pointer-events-none fixed inset-x-0 ${toastLift} z-40 flex justify-center px-4`}
         >
           <p
             role="alert"

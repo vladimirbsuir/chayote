@@ -1,6 +1,6 @@
 # 09 — Architecture Decision Log
 
-**Status:** Active. Last updated 2026-11-21.
+**Status:** Active. Last updated 2026-11-28.
 
 Format: context → decision → alternatives rejected with reasons → consequences. An ADR is superseded by a new entry, never edited in place, except to correct a factual error.
 
@@ -41,6 +41,37 @@ Status values: **Accepted** · **Superseded by ADR-NNN** · **Reversed**
 | 031 | A green push to `main` with a new version releases itself | Accepted |
 | 032 | A release stays a draft until every platform is in `latest.json` | Accepted |
 | 033 | Updater failures say which side failed | Accepted |
+| 034 | New note on Android is a floating button at the bottom right | Accepted |
+
+---
+
+## ADR-034 - New note on Android is a floating button at the bottom right
+
+**Status:** Accepted · **Date:** 2026-11-28 · **Changes:** `05-ui-ux.md` §2.4, §3.3, §4, §9
+
+**Context.** The Android list put New note in the top-right corner of its bar
+(§2.4), a 44 px icon at the far edge from the thumb. The user found it awkward to
+reach one-handed on the phone, and creating a note is the list's main action.
+
+**Decision.** The bar keeps the gear and the app name. New note becomes a 56 px
+circle in the accent colour with a white `plus`, 16 px in from the bottom-right
+corner of the list view, always visible and absent in the trash. The list keeps
+no extra bottom floor for it, at the user's request: the last card can pass under
+the button and scrolls clear of it. Toasts rise above it while it is shown.
+Desktop and tablet are unchanged.
+
+**Alternatives rejected.**
+
+| Option | Rejected because |
+|--------|------------------|
+| Keep the bar icon and add the floating button | Two controls for one action on a screen this small. |
+| Hide the button while scrolling down | The user wants it always within reach. |
+| A bottom floor under the list so the last card clears the button | Empty space at the end of every list; the user preferred the overlap. |
+| Show it in the trash | There is nothing to create in the trash, and the user chose to hide it there. |
+
+**Consequences.** `plus` gains a use and `.i-24` leaves the bar for the first
+time. A centred toast at 360 px overlaps the button, so the toasts move up by the
+button's height plus 12 px whenever it is shown.
 
 ---
 

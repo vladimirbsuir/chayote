@@ -1,6 +1,6 @@
 # 05 — UI & UX Specification
 
-**Status:** Frozen. Last updated 2026-10-10.
+**Status:** Frozen. Last updated 2026-11-28 (ADR-034).
 
 ---
 
@@ -36,7 +36,9 @@ Single pane. One view visible at a time; navigation pushes a view onto an in-app
 
 Back behaviour: the Android system back button pops the view stack. At the root it moves the task to the background. The list → editor transition is a horizontal slide matching the platform convention. Leaving the editor closes the note with the view: the list shows no open marker, because on a single pane there is no open note once the editor is gone — a marker there reads as a stuck selection.
 
-The list view's bar carries a settings gear, the app name, and a new-note button. The gear opens the settings dialog directly: the bar has no room for the desktop's overflow menu, and the slot previously held a `menu` "Open sidebar" button that did nothing — the sidebar content *is* the list view, so there was nothing to open. A hamburger that opens settings would be the same control wearing the wrong icon, so the gear says what it does.
+The list view's bar carries a settings gear and the app name. The gear opens the settings dialog directly: the bar has no room for the desktop's overflow menu, and the slot previously held a `menu` "Open sidebar" button that did nothing — the sidebar content *is* the list view, so there was nothing to open. A hamburger that opens settings would be the same control wearing the wrong icon, so the gear says what it does.
+
+**New note is a floating button in the list's bottom-right corner, not a bar icon** (ADR-034). A 56 px circle in the accent colour with a white `plus`, 16 px in from the right and bottom edges, always visible while the list is shown and absent in the trash, where there is nothing to create. The list keeps no extra floor for it: the last card can pass under the button and scrolls clear of it. The undo and error toasts, which sit bottom-centre, rise above the button while it is shown, because at 360 px a centred toast and the button overlap.
 
 The editor view has its own top bar because it needs a back affordance and a delete action. It does not reuse the desktop top bar. **It no longer carries the title** (ADR-023): the title is the field in the body below, where it can be edited, and a bar that repeats it is a second place to read a stale name from. The bar is back and the actions now.
 
@@ -160,7 +162,7 @@ Alternatives considered are in ADR-015. In short: not an icon *font* (a font req
 | `.i-16` | 16 px | 2 | Inline in text, tag chips, tree rows, small indicators |
 | `.i-18` | 18 px | 2 | Buttons and controls, search fields |
 | `.i-20` | 20 px | 1.75 | Top bar actions, section headers, empty-state headings |
-| `.i-24` | 24 px | 1.5 | Mobile top bar only |
+| `.i-24` | 24 px | 1.5 | Mobile top bar and the mobile new-note button |
 
 Stroke **decreases** as size increases. A constant 2 px stroke looks heavy at 24 px and hairline at 16 px; stepping the weight keeps the perceived density uniform, which is what makes an icon set feel designed rather than assembled.
 
@@ -179,8 +181,8 @@ Every icon used in v1, and nothing else. Adding an icon to the UI means adding i
 | Lucide name | Purpose |
 |-------------|---------|
 | `search` | Search field, search empty state |
-| `file-plus` | New note (top bar, empty states) |
-| `plus` | New folder, new tag |
+| `file-plus` | New note (desktop top bar, empty states) |
+| `plus` | New folder, new tag, the mobile new-note button (§2.4) |
 | `pin` | Pinned indicator, Pinned filter, pinned empty state |
 | `folder` | Folder rows, folder section header, Folders filter chip |
 | `hash` | Tag rows, tag chips, Tags section header |
@@ -234,7 +236,8 @@ Icons sit on a 2 px optical gap from adjacent text and are vertically centred wi
 
 | Component | Responsibility |
 |-----------|----------------|
-| `TopBar` | Search field, new note, theme toggle, overflow menu. Present on desktop; variant `Mobile` on the Android list carries a settings gear, the app name and a new-note button, with the search field below the bar. |
+| `TopBar` | Search field, new note, theme toggle, overflow menu. Present on desktop; variant `Mobile` on the Android list carries a settings gear and the app name, with the search field below the bar. |
+| `NewNoteButton` | The Android list's floating new-note button (§2.4). |
 | `Sidebar` | Filters, tag rows with counts and menus, `NoteList`. The tag list renders here; there is no `TagList.tsx`. Owns selection state. |
 | `FolderTree`, `folderRows.ts` | Recursive tree. Keyboard navigable. Drag to re-parent and reorder. |
 | `NoteList` | Virtualised list. Renders `NoteSummary`, never loads full documents. |
@@ -402,7 +405,7 @@ keystroke is the visible loading state whatever it is called.
 
 **The mobile list view carries its own field, below its bar.** The prototype puts
 a 40 px field under the Android bar rather than inside it: at 360 px the bar's
-three controls and a usable field do not fit on one row, which is the same reason
+controls and a usable field do not fit on one row, which is the same reason
 §9 keeps the desktop bar off this view entirely.
 
 **The field's focus ring is its container's.** The visible control is the rounded
@@ -583,8 +586,8 @@ loses the pointer mid-drag. It is painted as a 1 px hairline and hit-tested at
 9 px, centred on it.
 
 **The top bar is not rendered on the mobile list view.** The Android list view
-carries its own bar with a `settings` gear button, the app name, and a new-note button
-(§2.4); the desktop bar would be a second bar above it.
+carries its own bar with a `settings` gear button and the app name, and a floating
+new-note button (§2.4); the desktop bar would be a second bar above it.
 
 ## 10. Accessibility
 
